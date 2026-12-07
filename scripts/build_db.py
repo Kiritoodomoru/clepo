@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 # ---------------------------------------------------------------------------
 # Pinyin & Zhuyin (Bopomofo) normalization utilities
@@ -246,19 +246,19 @@ def is_mainland_or_erhua_entry(headword: str, definitions: List[str]) -> bool:
     return False
 
 
-def parse_moedict(path: Path) -> Tuple[Dict[str, Tuple[str, str]], Dict[str, str]]:
+def parse_moedict(path: Path) -> Tuple[Dict[str, Tuple[str, str]], Dict[str, Tuple[str, int]]]:
     """
     Parse g0v/moedict-data dict-revised.json.
     Returns:
       - readings: {headword: (zhuyin, pinyin_numbered)}
-      - radicals: {single_char: radical}
+      - char_meta: {single_char: (radical, non_radical_stroke_count)}
     """
     readings: Dict[str, Tuple[str, str]] = {}
-    radicals: Dict[str, str] = {}
+    char_meta: Dict[str, Tuple[str, int]] = {}
 
     if not path.exists():
         print(f"[WARN] moedict file not found at {path}; skipping Taiwan overrides.", file=sys.stderr)
-        return readings, radicals
+        return readings, char_meta
 
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
@@ -269,7 +269,14 @@ def parse_moedict(path: Path) -> Tuple[Dict[str, Tuple[str, str]], Dict[str, str
             continue
 
         if len(title) == 1 and item.get("radical"):
-            radicals[title] = item["radical"].strip()
+            rad = str(item["radical"]).strip()
+            non_rad = item.get("non_radical_stroke_count")
+            try:
+                non_rad_int = int(non_rad) if non_rad is not None else 0
+            except (ValueError, TypeError):
+                non_rad_int = 0
+            if rad:
+                char_meta[title] = (rad, max(0, non_rad_int))
 
         heteronyms = item.get("heteronyms") or []
         for het in heteronyms:
@@ -281,7 +288,7 @@ def parse_moedict(path: Path) -> Tuple[Dict[str, Tuple[str, str]], Dict[str, str
                     readings[title] = (bopomofo, pinyin_num)
                 break
 
-    return readings, radicals
+    return readings, char_meta
 
 
 def parse_cedict(
@@ -365,7 +372,7 @@ def parse_cedict(
     return entries, simp_only_chars
 
 
-def parse_animcjk(path: Path, radicals: Dict[str, str]) -> List[dict]:
+def parse_animcjk(path: Path, char_meta: Dict[str, Tuple[str, int]]) -> List[dict]:
     """Parse parsimonhi/animCJK graphicsZhHant.txt (NDJSON)."""
     chars: List[dict] = []
     if not path.exists():
@@ -383,11 +390,13 @@ def parse_animcjk(path: Path, radicals: Dict[str, str]) -> List[dict]:
             medians = obj.get("medians") or []
             if not ch or not strokes:
                 continue
+            rad_info = char_meta.get(ch)
             chars.append(
                 {
                     "char": ch,
-                    "radical": radicals.get(ch),
+                    "radical": rad_info[0] if rad_info else None,
                     "stroke_count": len(strokes),
+                    "non_radical_stroke_count": rad_info[1] if rad_info else 0,
                     "strokes_json": json.dumps(strokes, ensure_ascii=False, separators=(",", ":")),
                     "medians_json": json.dumps(medians, ensure_ascii=False, separators=(",", ":")),
                 }
@@ -467,7 +476,7 @@ PRAGMA synchronous = OFF;
 PRAGMA temp_store = MEMORY;
 
 CREATE TABLE entries (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY NOT NULL,
   headword TEXT NOT NULL,
   zhuyin TEXT NOT NULL,
   pinyin_numbered TEXT NOT NULL,
@@ -500,28 +509,26 @@ CREATE VIRTUAL TABLE entries_fts USING fts5(
 );
 
 CREATE TABLE hanzi_chars (
-  char TEXT PRIMARY KEY,
+  char TEXT PRIMARY KEY NOT NULL,
   radical TEXT,
   stroke_count INTEGER NOT NULL,
+  non_radical_stroke_count INTEGER NOT NULL DEFAULT 0,
   strokes_json TEXT NOT NULL,
   medians_json TEXT NOT NULL
 );
 
+CREATE INDEX idx_hanzi_radical ON hanzi_chars(radical, non_radical_stroke_count, stroke_count);
+
 CREATE TABLE sentences (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY NOT NULL,
   cmn_text TEXT NOT NULL,
   eng_text TEXT NOT NULL
 );
 
-CREATE VIRTUAL TABLE sentences_fts USING fts5(
-  cmn_text,
-  content='sentences',
-  content_rowid='id',
-  tokenize='trigram'
-);
+CREATE INDEX idx_sentences_cmn ON sentences(cmn_text);
 
 CREATE TABLE meta (
-  key TEXT PRIMARY KEY,
+  key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL
 );
 """
@@ -541,9 +548,9 @@ def build_database(
     if output_path.exists():
         output_path.unlink()
 
-    moedict_readings, radicals = parse_moedict(moedict_path)
+    moedict_readings, char_meta = parse_moedict(moedict_path)
     entries, simp_only_chars = parse_cedict(cedict_path, moedict_readings)
-    hanzi_chars = parse_animcjk(animcjk_path, radicals)
+    hanzi_chars = parse_animcjk(animcjk_path, char_meta)
     sentences = parse_tatoeba_traditional(
         tatoeba_cmn_path, tatoeba_eng_path, tatoeba_links_path, simp_only_chars
     )
@@ -570,9 +577,9 @@ def build_database(
         conn.executemany(
             """
             INSERT OR REPLACE INTO hanzi_chars (
-              char, radical, stroke_count, strokes_json, medians_json
+              char, radical, stroke_count, non_radical_stroke_count, strokes_json, medians_json
             ) VALUES (
-              :char, :radical, :stroke_count, :strokes_json, :medians_json
+              :char, :radical, :stroke_count, :non_radical_stroke_count, :strokes_json, :medians_json
             )
             """,
             hanzi_chars,
@@ -583,9 +590,8 @@ def build_database(
             sentences,
         )
 
-        # Populate FTS5 external-content tables
+        # Populate FTS5 external-content table (unicode61 — compatible with Android API 26+)
         conn.execute("INSERT INTO entries_fts(entries_fts) VALUES('rebuild')")
-        conn.execute("INSERT INTO sentences_fts(sentences_fts) VALUES('rebuild')")
 
         stats = {
             "schema_version": SCHEMA_VERSION,

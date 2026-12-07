@@ -1,8 +1,11 @@
 package com.twdict.app.feature.detail
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,9 +34,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
@@ -43,15 +54,17 @@ import com.twdict.app.core.tts.TaiwanTtsEngine
 import com.twdict.app.core.ui.EntryPhoneticsLine
 import com.twdict.app.core.ui.PhoneticDisplayMode
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WordDetailScreen(
     viewModel: WordDetailViewModel,
     ttsEngine: TaiwanTtsEngine,
+    onOpenEntry: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val ttsReady by ttsEngine.isReady.collectAsStateWithLifecycle()
+    var showFolderPicker by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -65,6 +78,13 @@ fun WordDetailScreen(
                 actions = {
                     val headword = state.entry?.headword
                     if (headword != null) {
+                        IconButton(onClick = { showFolderPicker = true }) {
+                            Icon(
+                                imageVector = if (state.isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                                contentDescription = "Save word to folder",
+                                tint = if (state.isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                         IconButton(
                             onClick = { ttsEngine.speak(headword) },
                             enabled = ttsReady,
@@ -112,14 +132,26 @@ fun WordDetailScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Headword + Taiwan Reading Header
+            // Interactive Headword (tap any character to inspect its breakdown & stroke order)
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = entry.headword,
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        entry.headword.forEach { ch ->
+                            val isSelected = state.selectedChar == ch && entry.headword.length > 1
+                            Surface(
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier.clickable { viewModel.selectChar(ch) },
+                            ) {
+                                Text(
+                                    text = ch.toString(),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 3.dp),
+                                )
+                            }
+                        }
+                    }
                     if (entry.isMoedictOverride) {
                         Spacer(modifier = Modifier.width(10.dp))
                         Surface(
@@ -169,8 +201,8 @@ fun WordDetailScreen(
                 }
             }
 
-            // Taiwan Traditional Stroke Order (animCJK graphicsZhHant)
-            if (state.charDataMap.isNotEmpty()) {
+            // Interactive Character Breakdown & Taiwan Traditional Stroke Order (animCJK)
+            if (state.orderedChars.isNotEmpty()) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     modifier = Modifier.fillMaxWidth(),
@@ -185,7 +217,7 @@ fun WordDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Stroke Order (TW)",
+                                text = "Character Breakdown & Strokes (TW)",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -205,12 +237,12 @@ fun WordDetailScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Character selector chips
-                        Row(
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            state.charDataMap.keys.forEach { ch ->
+                            state.orderedChars.forEach { ch ->
                                 FilterChip(
                                     selected = state.selectedChar == ch,
                                     onClick = { viewModel.selectChar(ch) },
@@ -219,11 +251,58 @@ fun WordDetailScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        // Single-character definition & reading
+                        val selectedChar = state.selectedChar
+                        val singleEntry = selectedChar?.let { state.charEntryMap[it] }
+                        if (singleEntry != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                tonalElevation = 1.dp,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        EntryPhoneticsLine(
+                                            zhuyin = singleEntry.zhuyin,
+                                            pinyinNumbered = singleEntry.pinyinNumbered,
+                                            mode = PhoneticDisplayMode.BOTH,
+                                            toneColorsEnabled = true,
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                        Text(
+                                            text = singleEntry.definitions.take(3).joinToString("; "),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
+                                    if (singleEntry.id != entry.id) {
+                                        IconButton(onClick = { onOpenEntry(singleEntry.id) }) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.OpenInNew,
+                                                contentDescription = "Open character entry",
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
-                        val selectedData = state.selectedChar?.let { state.charDataMap[it] }
+                        val selectedData = selectedChar?.let { state.charDataMap[it] }
                         if (selectedData != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
                             StrokeCanvas(charData = selectedData)
+                        } else if (selectedChar != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Stroke order animation not available for「$selectedChar」",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -257,6 +336,52 @@ fun WordDetailScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showFolderPicker) {
+        AlertDialog(
+            onDismissRequest = { showFolderPicker = false },
+            title = { Text("Save to Folder / Deck") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.folders.forEach { folder ->
+                        Surface(
+                            tonalElevation = 2.dp,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.saveToFolder(folder.id)
+                                    showFolderPicker = false
+                                },
+                        ) {
+                            Text(
+                                text = folder.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showFolderPicker = false }) {
+                    Text("Close")
+                }
+            },
+            dismissButton = if (state.isSaved) {
+                {
+                    TextButton(
+                        onClick = {
+                            viewModel.removeBookmark()
+                            showFolderPicker = false
+                        },
+                    ) {
+                        Text("Remove Bookmark", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            } else null,
+        )
     }
 }
 

@@ -13,8 +13,8 @@ android {
         applicationId = "com.twdict.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,7 +43,7 @@ android {
         compose = true
     }
 
-    // Do not compress pre-built SQLite database so first-launch asset copy is fast
+    // Keep pre-built SQLite dictionary.db uncompressed for fast, reliable asset opening/copying
     androidResources {
         noCompress += listOf("db")
     }
@@ -68,7 +68,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.8.6")
 
-    // Room + SQLite (native FTS5 via SupportSQLiteDatabase / @RawQuery)
+    // Room (for writable user_data.db) + SQLite
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
@@ -77,6 +77,16 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Bundled 100% offline ML Kit Chinese Text Recognition (no network download)
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+
+    // CameraX for live offline OCR capture
+    val cameraXVersion = "1.4.1"
+    implementation("androidx.camera:camera-core:$cameraXVersion")
+    implementation("androidx.camera:camera-camera2:$cameraXVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
+    implementation("androidx.camera:camera-view:$cameraXVersion")
 
     // Unit tests
     testImplementation("junit:junit:4.13.2")

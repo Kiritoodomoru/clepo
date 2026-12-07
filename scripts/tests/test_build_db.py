@@ -115,7 +115,7 @@ class TestBuildDb(unittest.TestCase):
         self.assertEqual(len(strokes), 5)
         self.assertEqual(len(medians), 5)
 
-    def test_tatoeba_traditional_only_and_trigram_fts(self) -> None:
+    def test_tatoeba_traditional_only_and_no_trigram_tokenizer(self) -> None:
         # 20 Traditional sentences kept; 2 Simplified sentences (1021, 1022) rejected
         count = self.conn.execute("SELECT COUNT(*) FROM sentences").fetchone()[0]
         self.assertEqual(count, 20)
@@ -124,11 +124,23 @@ class TestBuildDb(unittest.TestCase):
             row = self.conn.execute("SELECT 1 FROM sentences WHERE id = ?", (rejected_id,)).fetchone()
             self.assertIsNone(row, f"Simplified sentence {rejected_id} should be filtered out")
 
-        # Trigram FTS5 search for 3+ char Traditional word
+        # Ensure trigram tokenizer is NOT present anywhere in sqlite_master (Android API 26+ compatibility)
+        master_sql = " ".join(
+            r[0] or "" for r in self.conn.execute("SELECT sql FROM sqlite_master").fetchall()
+        )
+        self.assertNotIn("trigram", master_sql.lower())
+
+        # Standard indexed LIKE query for Traditional word
         rows = self.conn.execute(
-            "SELECT s.cmn_text FROM sentences_fts f JOIN sentences s ON s.id = f.rowid WHERE sentences_fts MATCH '\"珍珠奶茶\"'"
+            "SELECT cmn_text FROM sentences WHERE cmn_text LIKE '%' || ? || '%' LIMIT 10",
+            ("珍珠奶茶",),
         ).fetchall()
         self.assertEqual(len(rows), 2)
+
+    def test_primary_keys_are_not_null(self) -> None:
+        for table, pk_col in (("entries", "id"), ("hanzi_chars", "char"), ("sentences", "id"), ("meta", "key")):
+            info = {r["name"]: r for r in self.conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            self.assertEqual(info[pk_col]["notnull"], 1, f"{table}.{pk_col} must be NOT NULL")
 
 
 if __name__ == "__main__":
