@@ -1,0 +1,25 @@
+# CC-CEDICT 20-entry Taiwan Traditional fixture (+ 3 filtered negative test entries)
+你好 你好 [ni3 hao3] /hello/hi/
+謝謝 谢谢 [xie4 xie5] /to thank/thanks/
+臺灣 台湾 [Tai2 wan1] /Taiwan/
+學習 学习 [xue2 xi2] /to learn/to study/
+電腦 电脑 [dian4 nao3] /computer/CL:臺|台[tai2]/
+滑鼠 滑鼠 [hua2 shu3] /computer mouse (Tw)/
+垃圾 垃圾 [la1 ji1] /trash/refuse/garbage/
+星期 星期 [xing1 qi1] /week/day of the week/
+蝸牛 蜗牛 [wo1 niu2] /snail/
+微風 微风 [wei1 feng1] /breeze/light wind/
+珍珠奶茶 珍珠奶茶 [zhen1 zhu1 nai3 cha2] /bubble tea/pearl milk tea/
+捷運 捷运 [jie2 yun4] /rapid transit/subway (Tw)/
+便利商店 便利商店 [bian4 li4 shang1 dian4] /convenience store/
+綠色 绿色 [lv4 se4] /green/
+女兒 女儿 [nv3 er2] /daughter/
+中文 中文 [Zhong1 wen2] /Chinese language/
+永遠 永远 [yong3 yuan3] /forever/eternal/
+永 永 [yong3] /forever/always/perpetual/
+心 心 [xin1] /heart/mind/intention/
+水 水 [shui3] /water/river/liquid/
+# Negative test entries (must be filtered out by build_db.py)
+玩兒 玩儿 [wan2 r5] /erhua variant of 玩[wan2]/
+鼠標 鼠标 [shu3 biao1] /computer mouse (PRC)/
+臺 臺 [Tai2] /old variant of 台[Tai2]/

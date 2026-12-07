@@ -1,0 +1,210 @@
+[
+  {
+    "title": "垃圾",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄌㄜˋ ㄙㄜˋ",
+        "pinyin": "lè sè"
+      }
+    ]
+  },
+  {
+    "title": "星期",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄒㄧㄥ ㄑㄧˊ",
+        "pinyin": "xīng qí"
+      }
+    ]
+  },
+  {
+    "title": "蝸牛",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄍㄨㄚ ㄋㄧㄡˊ",
+        "pinyin": "guā niú"
+      }
+    ]
+  },
+  {
+    "title": "微風",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄨㄟˊ ㄈㄥ",
+        "pinyin": "wéi fēng"
+      }
+    ]
+  },
+  {
+    "title": "臺灣",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄊㄞˊ ㄨㄢ",
+        "pinyin": "tái wān"
+      }
+    ]
+  },
+  {
+    "title": "電腦",
+    "heteronyms": [
+      {
+        "bopomofo": "ㄉㄧㄢˋ ㄋㄠˇ",
+        "pinyin": "diàn nǎo"
+      }
+    ]
+  },
+  {
+    "title": "永",
+    "radical": "水",
+    "stroke_count": 5,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄩㄥˇ",
+        "pinyin": "yǒng"
+      }
+    ]
+  },
+  {
+    "title": "心",
+    "radical": "心",
+    "stroke_count": 4,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄒㄧㄣ",
+        "pinyin": "xīn"
+      }
+    ]
+  },
+  {
+    "title": "水",
+    "radical": "水",
+    "stroke_count": 4,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄕㄨㄟˇ",
+        "pinyin": "shuǐ"
+      }
+    ]
+  },
+  {
+    "title": "你",
+    "radical": "人",
+    "stroke_count": 7,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄋㄧˇ",
+        "pinyin": "nǐ"
+      }
+    ]
+  },
+  {
+    "title": "好",
+    "radical": "女",
+    "stroke_count": 6,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄏㄠˇ",
+        "pinyin": "hǎo"
+      }
+    ]
+  },
+  {
+    "title": "中",
+    "radical": "丨",
+    "stroke_count": 4,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄓㄨㄥ",
+        "pinyin": "zhōng"
+      }
+    ]
+  },
+  {
+    "title": "文",
+    "radical": "文",
+    "stroke_count": 4,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄨㄣˊ",
+        "pinyin": "wén"
+      }
+    ]
+  },
+  {
+    "title": "女",
+    "radical": "女",
+    "stroke_count": 3,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄋㄩˇ",
+        "pinyin": "nǚ"
+      }
+    ]
+  },
+  {
+    "title": "學",
+    "radical": "子",
+    "stroke_count": 16,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄒㄩㄝˊ",
+        "pinyin": "xué"
+      }
+    ]
+  },
+  {
+    "title": "習",
+    "radical": "羽",
+    "stroke_count": 11,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄒㄧˊ",
+        "pinyin": "xí"
+      }
+    ]
+  },
+  {
+    "title": "電",
+    "radical": "雨",
+    "stroke_count": 13,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄉㄧㄢˋ",
+        "pinyin": "diàn"
+      }
+    ]
+  },
+  {
+    "title": "腦",
+    "radical": "肉",
+    "stroke_count": 13,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄋㄠˇ",
+        "pinyin": "nǎo"
+      }
+    ]
+  },
+  {
+    "title": "大",
+    "radical": "大",
+    "stroke_count": 3,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄉㄚˋ",
+        "pinyin": "dà"
+      }
+    ]
+  },
+  {
+    "title": "人",
+    "radical": "人",
+    "stroke_count": 2,
+    "heteronyms": [
+      {
+        "bopomofo": "ㄖㄣˊ",
+        "pinyin": "rén"
+      }
+    ]
+  }
+]
