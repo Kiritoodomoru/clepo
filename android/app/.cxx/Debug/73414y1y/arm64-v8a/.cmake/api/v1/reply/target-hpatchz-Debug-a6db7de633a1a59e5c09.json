@@ -1,0 +1,363 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/build/intermediates/cxx/Debug/73414y1y/obj/arm64-v8a/libhpatchz.so"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"target_link_libraries",
+			"target_compile_options",
+			"target_compile_definitions",
+			"target_include_directories"
+		],
+		"files" : 
+		[
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 6,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 54,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 45,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 24,
+				"parent" : 0
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 16,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -fno-limit-debug-info  -fPIC"
+				},
+				{
+					"backtrace" : 3,
+					"fragment" : "-Os"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 4,
+					"define" : "ANDROID_NDK"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "NDEBUG"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_ChecksumPlugin_crc32"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_ChecksumPlugin_fadler64"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_CompressPlugin_zlib"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_BSDIFF=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_CACHE_OLD_ALL=1"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_CACHE_OLD_BY_COVERS=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DEFAULT_ChecksumPlugin=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DEFAULT_CompressPlugin=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DIR_DIFF_PATCH=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_MAIN=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_SFX=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_VCDIFF=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_USED_MULTITHREAD=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_LARGEFILE_SOURCE"
+				},
+				{
+					"define" : "hpatchz_EXPORTS"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch"
+				},
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch/builds/android_ndk_jni_mk"
+				},
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch/libHDiffPatch/HPatch"
+				}
+			],
+			"language" : "CXX",
+			"sourceIndexes" : 
+			[
+				0
+			],
+			"sysroot" : 
+			{
+				"path" : "/Users/kirito/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot"
+			}
+		},
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC"
+				},
+				{
+					"backtrace" : 3,
+					"fragment" : "-Os"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 4,
+					"define" : "ANDROID_NDK"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "NDEBUG"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_ChecksumPlugin_crc32"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_ChecksumPlugin_fadler64"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_CompressPlugin_zlib"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_BSDIFF=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_CACHE_OLD_ALL=1"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_CACHE_OLD_BY_COVERS=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DEFAULT_ChecksumPlugin=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DEFAULT_CompressPlugin=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_DIR_DIFF_PATCH=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_MAIN=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_SFX=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_NEED_VCDIFF=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_IS_USED_MULTITHREAD=0"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "_LARGEFILE_SOURCE"
+				},
+				{
+					"define" : "hpatchz_EXPORTS"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch"
+				},
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch/builds/android_ndk_jni_mk"
+				},
+				{
+					"backtrace" : 5,
+					"path" : "/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/HDiffPatch/libHDiffPatch/HPatch"
+				}
+			],
+			"language" : "C",
+			"sourceIndexes" : 
+			[
+				1,
+				2,
+				3,
+				4
+			],
+			"sysroot" : 
+			{
+				"path" : "/Users/kirito/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot"
+			}
+		}
+	],
+	"id" : "hpatchz::@6890427a1f51a3e7e1df",
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "-static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "/Users/kirito/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/26/liblog.so",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "/Users/kirito/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/26/libz.so",
+				"role" : "libraries"
+			},
+			{
+				"fragment" : "-latomic -lm",
+				"role" : "libraries"
+			}
+		],
+		"language" : "CXX",
+		"sysroot" : 
+		{
+			"path" : "/Users/kirito/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/sysroot"
+		}
+	},
+	"name" : "hpatchz",
+	"nameOnDisk" : "libhpatchz.so",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				0,
+				1,
+				2,
+				3,
+				4
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "patch_jni.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "HDiffPatch/builds/android_ndk_jni_mk/hpatch.c",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "HDiffPatch/file_for_patch.c",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "HDiffPatch/libHDiffPatch/HPatch/patch.c",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "HDiffPatch/libHDiffPatch/HDiff/private_diff/limit_mem_diff/adler_roll.c",
+			"sourceGroupIndex" : 0
+		}
+	],
+	"type" : "SHARED_LIBRARY"
+}

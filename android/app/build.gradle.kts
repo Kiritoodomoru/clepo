@@ -13,10 +13,20 @@ android {
         applicationId = "com.twdict.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.0.2"
+        versionCode = 5
+        versionName = "2.1.0"
+
+        buildConfigField("String", "UPDATE_BASE_URL", "\"https://updates.clepo.app\"")
+        buildConfigField("String", "APP_SLUG", "\"clepo\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildTypes {
@@ -41,6 +51,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Keep pre-built SQLite dictionary.db uncompressed for fast, reliable asset opening/copying
@@ -77,6 +88,10 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Background differential APK updates (WorkManager + OkHttp)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Bundled 100% offline ML Kit Chinese Text Recognition (no network download)
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")

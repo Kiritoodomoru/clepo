@@ -6,6 +6,8 @@ import com.twdict.app.core.db.DictionaryRepository
 import com.twdict.app.core.db.UserDataDatabase
 import com.twdict.app.core.db.UserDataRepository
 import com.twdict.app.core.tts.TaiwanTtsEngine
+import com.twdict.app.core.update.ApkUpdateWorker
+import com.twdict.app.core.update.UpdateNotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +47,10 @@ class TwDictApp : Application() {
             runCatching { userDataRepository.ensureDefaultFolders() }
             runCatching { dictionaryRepository.warmup() }
         }
+
+        // Schedule non-blocking background differential APK update check
+        UpdateNotificationHelper.ensureChannel(this)
+        ApkUpdateWorker.enqueue(this)
     }
 
     override fun onTerminate() {

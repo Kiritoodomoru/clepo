@@ -4,7 +4,7 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v2.0.2 APK](https://img.shields.io/badge/Download-v2.0.2%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.0.2)
+[![Download v2.1.0 APK](https://img.shields.io/badge/Download-v2.1.0%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.1.0)
 
 ---
 
@@ -12,7 +12,11 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-### v2.0.2 (Latest)
+### v2.1.0 (Latest)
+- **Pleco-Style Live Camera OCR:** Point the green targeting box directly at Traditional Chinese text to see live Hanzi, tone-marked Pinyin + 注音, and English definitions instantly (no capture step required), complete with **focus**, **pause/resume**, **span lines**, flashlight, and Gallery photo OCR.
+- **HDiffPatch Differential APK Updates:** Added native `libhpatchz.so` (JNI) + `WorkManager` background differential & chained patching with SHA-256 verification, `FileProvider` installer, non-blocking update banner, and Linux release script (`scripts/publish_apk_update.sh`).
+
+### v2.0.2
 - **Cleaner Search Bar UI:** Removed the cluttered filter and sample-query chip rows beneath the search box; phonetic mode, tone colors, and radical browser options are now tucked cleanly into the search bar's overflow menu (`⋮`).
 - **Single-Line Search Placeholder:** Replaced the wrapping multi-line search hint with a clean single-line `Search Pinyin` placeholder.
 
@@ -72,12 +76,12 @@ Powered by a local SQLite FTS5 engine designed for sub-10ms offline queries, you
 
 ## Installation
 
-1. Download the latest APK (`clepo-v2.0.2.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
+1. Download the latest APK (`clepo-v2.1.0.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
 2. Open the APK on your Android device (allow installation from unknown sources if prompted).
 
 Or install via ADB over USB:
 ```bash
-adb install -r clepo-v2.0.2.apk
+adb install -r clepo-v2.1.0.apk
 ```
 
 ---

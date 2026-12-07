@@ -15,6 +15,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 data class OcrTextBox(
     val text: String,
@@ -63,6 +65,85 @@ object OfflineChineseOcr {
             }
         }
         boxes
+    }
+
+    /**
+     * Fast live-camera OCR on a cropped Region of Interest (ROI) around the green targeting reticle.
+     *
+     * Returns the CJK text centered at the reticle crosshair (or across lines when [spanLines] is true),
+     * or `null` if no Chinese characters are detected inside the box.
+     */
+    suspend fun recognizeRoi(
+        frameBitmap: Bitmap,
+        centerXRatio: Float,
+        centerYRatio: Float,
+        widthRatio: Float,
+        heightRatio: Float,
+        spanLines: Boolean,
+    ): String? = withContext(Dispatchers.Default) {
+        val imgW = frameBitmap.width
+        val imgH = frameBitmap.height
+        if (imgW <= 0 || imgH <= 0) return@withContext null
+
+        val cropW = (imgW * widthRatio).roundToInt().coerceIn(32, imgW)
+        val cropH = (imgH * heightRatio).roundToInt().coerceIn(32, imgH)
+        val left = ((imgW * centerXRatio) - cropW / 2f).roundToInt().coerceIn(0, imgW - cropW)
+        val top = ((imgH * centerYRatio) - cropH / 2f).roundToInt().coerceIn(0, imgH - cropH)
+
+        val cropped = Bitmap.createBitmap(frameBitmap, left, top, cropW, cropH)
+        try {
+            val image = InputImage.fromBitmap(cropped, 0)
+            val visionText = suspendCancellableCoroutine { cont ->
+                recognizer.process(image)
+                    .addOnSuccessListener { result ->
+                        if (cont.isActive) cont.resume(result)
+                    }
+                    .addOnFailureListener { exc ->
+                        if (cont.isActive) cont.resumeWithException(exc)
+                    }
+            }
+
+            val cx = cropW / 2f
+            val cy = cropH / 2f
+
+            val cjkLines = visionText.textBlocks
+                .flatMap { it.lines }
+                .mapNotNull { line ->
+                    val rect = line.boundingBox ?: return@mapNotNull null
+                    val cjkOnly = line.text.filter { SearchQueryClassifier.isCjkChar(it) }
+                    if (cjkOnly.isEmpty()) return@mapNotNull null
+                    Triple(cjkOnly, rect, line)
+                }
+
+            if (cjkLines.isEmpty()) return@withContext null
+
+            if (spanLines) {
+                val joined = cjkLines
+                    .sortedBy { it.second.top }
+                    .joinToString("") { it.first }
+                return@withContext joined.take(12).ifEmpty { null }
+            }
+
+            // Pick the line closest to the center crosshair
+            val best = cjkLines.minByOrNull { (_, rect, _) ->
+                val dx = rect.exactCenterX() - cx
+                val dy = rect.exactCenterY() - cy
+                dx * dx + dy * dy
+            } ?: return@withContext null
+
+            val (cjkText, rect, _) = best
+            if (cjkText.length == 1) return@withContext cjkText
+
+            // Estimate which character sits right under the green '+' crosshair
+            val relX = ((cx - rect.left) / rect.width().coerceAtLeast(1).toFloat()).coerceIn(0f, 0.999f)
+            val centerIdx = (relX * cjkText.length).toInt().coerceIn(0, cjkText.lastIndex)
+            // Return substring starting at centerIdx (up to 4 chars) so longest-match lookup works smoothly
+            cjkText.substring(centerIdx).take(4)
+        } finally {
+            if (!cropped.isRecycled) {
+                cropped.recycle()
+            }
+        }
     }
 
     suspend fun decodeBitmapFromUri(context: Context, uri: Uri, maxDim: Int = 1600): Bitmap? =
