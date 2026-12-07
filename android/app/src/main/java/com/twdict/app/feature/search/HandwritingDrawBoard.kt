@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,8 +31,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -52,24 +49,24 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Pleco-style offline Hanzi handwriting draw board.
+ * Pleco-style offline Hanzi handwriting draw board docked cleanly inside SearchScreen.
  *
- * Captures finger strokes on a high-contrast canvas, recognizes Traditional Hanzi
- * candidates in real time, and auto-searches when a suggestion is tapped.
+ * Places the suggestion bar ABOVE the drawing canvas so candidates stay fully visible
+ * above both the user's hand and the system navigation bar.
  */
 @Composable
-fun HandwritingDrawBoardSheet(
+fun HandwritingDrawBoardPanel(
     state: HandwritingState,
     currentQuery: String,
     onStrokesChanged: (List<List<Pair<Float, Float>>>) -> Unit,
     onSelectHanzi: (String) -> Unit,
     onBackspaceQuery: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val completedStrokes = remember { mutableStateListOf<List<Pair<Float, Float>>>() }
     var activeStroke by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
@@ -78,35 +75,113 @@ fun HandwritingDrawBoardSheet(
     val gridColor = Color(0xFF2B3038)
     val strokeColor = Color(0xFFF5F7FA)
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    Surface(
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 8.dp,
+        shadowElevation = 12.dp,
+        modifier = modifier.fillMaxWidth(),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = false) {},
-            ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            // Drawing Canvas Area
+            // Top Suggestion Bar (ABOVE the canvas so it is always 100% visible)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LazyRow(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(end = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (state.suggestions.isNotEmpty()) {
+                        itemsIndexed(
+                            items = state.suggestions,
+                            key = { idx, ch -> "${idx}_$ch" },
+                        ) { index, hanzi ->
+                            val isTop = index == 0
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isTop) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .clickable {
+                                        completedStrokes.clear()
+                                        activeStroke = emptyList()
+                                        onStrokesChanged(emptyList())
+                                        onSelectHanzi(hanzi)
+                                    },
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = hanzi,
+                                        fontSize = 28.sp,
+                                        fontWeight = if (isTop) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isTop) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                // Clear canvas (or backspace search query when canvas is already empty)
+                FilledTonalIconButton(
+                    onClick = {
+                        if (completedStrokes.isNotEmpty() || activeStroke.isNotEmpty()) {
+                            completedStrokes.clear()
+                            activeStroke = emptyList()
+                            onStrokesChanged(emptyList())
+                        } else if (currentQuery.isNotEmpty()) {
+                            onBackspaceQuery()
+                        }
+                    },
+                    modifier = Modifier.size(46.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Backspace,
+                        contentDescription = "Clear canvas or backspace",
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Button(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.height(46.dp),
+                ) {
+                    Text("DONE", fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Clean Drawing Canvas Area
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(330.dp)
+                    .height(300.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(canvasBg)
                     .border(1.dp, gridColor, RoundedCornerShape(16.dp))
@@ -207,7 +282,7 @@ fun HandwritingDrawBoardSheet(
                     }
                 }
 
-                // Undo last stroke button (top-right, Pleco style)
+                // Undo last stroke button (top-right)
                 if (completedStrokes.isNotEmpty()) {
                     FilledTonalIconButton(
                         onClick = {
@@ -231,127 +306,6 @@ fun HandwritingDrawBoardSheet(
                         )
                     }
                 }
-
-                // Subtle hint at the bottom of the canvas
-                Text(
-                    text = if (completedStrokes.isEmpty()) {
-                        if (state.isReady) {
-                            "Draw a Traditional Hanzi\nTap a suggestion below to search"
-                        } else {
-                            "Loading handwriting templates…"
-                        }
-                    } else {
-                        "Tap a suggestion below to auto-search"
-                    },
-                    color = Color(0xFF7D8590),
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 10.dp),
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Bottom Pleco-style suggestion bar + Backspace/Clear + DONE
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LazyRow(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(54.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(end = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (state.suggestions.isEmpty()) {
-                        item(key = "placeholder") {
-                            Text(
-                                text = if (completedStrokes.isEmpty()) "Suggestions appear here" else "No match",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                            )
-                        }
-                    } else {
-                        itemsIndexed(
-                            items = state.suggestions,
-                            key = { idx, ch -> "${idx}_$ch" },
-                        ) { index, hanzi ->
-                            val isTop = index == 0
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isTop) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                                modifier = Modifier
-                                    .height(50.dp)
-                                    .clickable {
-                                        completedStrokes.clear()
-                                        activeStroke = emptyList()
-                                        onStrokesChanged(emptyList())
-                                        onSelectHanzi(hanzi)
-                                    },
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(horizontal = 14.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = hanzi,
-                                        fontSize = 28.sp,
-                                        fontWeight = if (isTop) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (isTop) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                // Clear canvas (or backspace search query when canvas is already clear)
-                FilledTonalIconButton(
-                    onClick = {
-                        if (completedStrokes.isNotEmpty() || activeStroke.isNotEmpty()) {
-                            completedStrokes.clear()
-                            activeStroke = emptyList()
-                            onStrokesChanged(emptyList())
-                        } else if (currentQuery.isNotEmpty()) {
-                            onBackspaceQuery()
-                        }
-                    },
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Backspace,
-                        contentDescription = "Clear canvas or backspace",
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                Button(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                    modifier = Modifier.height(48.dp),
-                ) {
-                    Text("DONE", fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
             }
         }
     }

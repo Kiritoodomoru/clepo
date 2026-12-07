@@ -111,7 +111,7 @@ class DictionaryRepository(
     }
 
     /**
-     * Loads all Traditional Hanzi stroke medians for offline handwriting recognition.
+     * Loads searchable Traditional Hanzi stroke medians for offline handwriting recognition.
      */
     suspend fun getAllHanziMedians(): List<Pair<String, List<List<Pair<Float, Float>>>>> =
         withContext(Dispatchers.IO) {
@@ -119,7 +119,12 @@ class DictionaryRepository(
             runCatching {
                 val result = mutableListOf<Pair<String, List<List<Pair<Float, Float>>>>>()
                 db.rawQuery(
-                    "SELECT char, medians_json FROM hanzi_chars WHERE medians_json IS NOT NULL",
+                    """
+                        SELECT h.char, h.medians_json
+                        FROM hanzi_chars h
+                        WHERE h.medians_json IS NOT NULL
+                          AND EXISTS (SELECT 1 FROM entries e WHERE e.headword = h.char)
+                    """.trimIndent(),
                     null,
                 ).use { cursor ->
                     while (cursor.moveToNext()) {

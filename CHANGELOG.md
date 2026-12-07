@@ -2,6 +2,14 @@
 
 All notable changes to **Clepo** are documented in this file.
 
+## [v2.2.2] — 2026-12-08
+
+### Fixed
+- **Handwriting Recognition Accuracy:** Fixed inverted Y-axis orientation when loading `hanzi_chars.medians_json` templates (Make-Me-a-Hanzi Y-up space converted to Android Canvas Y-down space), filtered out non-dictionary radical fragments, and upgraded matching to use segment direction tangents, bidirectional stroke tolerance, and exact Hungarian optimal stroke assignment.
+- **Draw Board Layout & Visibility:** Moved the candidate suggestion bar and controls (`Backspace/Clear`, `DONE`) **above** the drawing canvas and docked the draw board cleanly inside `SearchScreen` so suggestions are never clipped by Android's gesture navigation bar. Removed the canvas helper hint text (`"Tap a suggestion below to auto-search"`).
+
+---
+
 ## [v2.2.1] — 2026-12-08
 
 ### Changed

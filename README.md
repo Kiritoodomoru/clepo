@@ -4,7 +4,7 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v2.2.1 APK](https://img.shields.io/badge/Download-v2.2.1%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.2.1)
+[![Download v2.2.2 APK](https://img.shields.io/badge/Download-v2.2.2%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.2.2)
 
 ---
 
@@ -12,7 +12,11 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-### v2.2.1 (Latest)
+### v2.2.2 (Latest)
+- **Accurate Offline Handwriting Recognition:** Fixed Y-axis template alignment, filtered non-dictionary radical fragments, and added tangent-vector + bidirectional + Hungarian optimal stroke matching.
+- **Improved Draw Board UX:** Moved the suggestion bar above the drawing canvas inside `SearchScreen` so candidates are always fully visible (never clipped by the bottom nav bar) and removed canvas hint text.
+
+### v2.2.1
 - **D330 Self-Hosted Update Server + GitHub Fallback:** `ApkUpdateWorker` now checks `https://lil-mac.tail9795d9.ts.net/clepo/version.json` first and automatically falls back to GitHub Releases if unreachable, ensuring all installed Clepo APKs receive reliable in-app update notifications.
 
 ### v2.2.0

@@ -13,8 +13,8 @@ android {
         applicationId = "com.twdict.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.2.1"
+        versionCode = 8
+        versionName = "2.2.2"
 
         buildConfigField("String", "UPDATE_BASE_URL", "\"https://lil-mac.tail9795d9.ts.net/clepo\"")
         buildConfigField("String", "APP_SLUG", "\"clepo\"")

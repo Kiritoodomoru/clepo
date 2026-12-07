@@ -44,6 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +65,8 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val radicalState by viewModel.radicalState.collectAsStateWithLifecycle()
     val handwritingState by viewModel.handwritingState.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     var showRadicalSheet by remember { mutableStateOf(false) }
     var showDrawBoard by remember { mutableStateOf(false) }
     var showDisplayMenu by remember { mutableStateOf(false) }
@@ -99,11 +103,26 @@ fun SearchScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = {
-                                    viewModel.ensureHandwritingReady()
-                                    showDrawBoard = true
+                                    keyboardController?.hide()
+                                    focusManager.clearFocus()
+                                    if (showDrawBoard) {
+                                        showDrawBoard = false
+                                        viewModel.clearHandwritingSuggestions()
+                                    } else {
+                                        viewModel.ensureHandwritingReady()
+                                        showDrawBoard = true
+                                    }
                                 },
                             ) {
-                                Icon(Icons.Default.Brush, contentDescription = "Draw Hanzi")
+                                Icon(
+                                    imageVector = Icons.Default.Brush,
+                                    contentDescription = "Draw Hanzi",
+                                    tint = if (showDrawBoard) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
                             }
                             if (state.query.isNotEmpty()) {
                                 IconButton(onClick = viewModel::clearQuery) {
@@ -164,7 +183,12 @@ fun SearchScreen(
         }
 
         // Database loading / error guard so startup is always smooth and crash-free
-        when (val db = state.dbState) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            when (val db = state.dbState) {
             DictionaryLoadState.Loading -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -307,6 +331,31 @@ fun SearchScreen(
                 }
             }
         }
+        }
+
+        if (showDrawBoard) {
+            HandwritingDrawBoardPanel(
+                state = handwritingState,
+                currentQuery = state.query,
+                onStrokesChanged = viewModel::recognizeHandwriting,
+                onSelectHanzi = { hanzi ->
+                    showDrawBoard = false
+                    viewModel.clearHandwritingSuggestions()
+                    viewModel.onQueryChange(hanzi)
+                    viewModel.recordCurrentSearch(hanzi)
+                },
+                onBackspaceQuery = {
+                    val q = state.query
+                    if (q.isNotEmpty()) {
+                        viewModel.onQueryChange(q.dropLast(1))
+                    }
+                },
+                onDismiss = {
+                    showDrawBoard = false
+                    viewModel.clearHandwritingSuggestions()
+                },
+            )
+        }
     }
 
     if (showRadicalSheet) {
@@ -320,30 +369,6 @@ fun SearchScreen(
                 viewModel.recordCurrentSearch(ch)
             },
             onDismiss = { showRadicalSheet = false },
-        )
-    }
-
-    if (showDrawBoard) {
-        HandwritingDrawBoardSheet(
-            state = handwritingState,
-            currentQuery = state.query,
-            onStrokesChanged = viewModel::recognizeHandwriting,
-            onSelectHanzi = { hanzi ->
-                showDrawBoard = false
-                viewModel.clearHandwritingSuggestions()
-                viewModel.onQueryChange(hanzi)
-                viewModel.recordCurrentSearch(hanzi)
-            },
-            onBackspaceQuery = {
-                val q = state.query
-                if (q.isNotEmpty()) {
-                    viewModel.onQueryChange(q.dropLast(1))
-                }
-            },
-            onDismiss = {
-                showDrawBoard = false
-                viewModel.clearHandwritingSuggestions()
-            },
         )
     }
 }
