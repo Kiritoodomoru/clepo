@@ -4,7 +4,7 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v2.1.0 APK](https://img.shields.io/badge/Download-v2.1.0%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.1.0)
+[![Download v2.2.0 APK](https://img.shields.io/badge/Download-v2.2.0%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.2.0)
 
 ---
 
@@ -12,7 +12,11 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-### v2.1.0 (Latest)
+### v2.2.0 (Latest)
+- **Pleco-Style Handwriting Draw Board:** Tap the brush icon (`🖌️`) in the search bar to draw Traditional Hanzi stroke-by-stroke on a Tianzige (`田`) canvas. Offline recognition powered by bundled `animCJK` stroke medians displays live candidate suggestions—tap any suggestion to auto-search it immediately.
+- **GitHub Releases In-App Auto-Updater:** Clepo now checks GitHub Releases (`version.json`) directly so installed APKs receive automatic in-app update notifications and one-tap APK installation.
+
+### v2.1.0
 - **Clepo Live Camera OCR:** Point the green targeting box directly at Traditional Chinese text to see live Hanzi, tone-marked Pinyin + 注音, and English definitions instantly (no capture step required), complete with **focus**, **pause/resume**, **span lines**, flashlight, and Gallery photo OCR.
 - **HDiffPatch Differential APK Updates:** Added native `libhpatchz.so` (JNI) + `WorkManager` background differential & chained patching with SHA-256 verification, `FileProvider` installer, non-blocking update banner, and Linux release script (`scripts/publish_apk_update.sh`).
 

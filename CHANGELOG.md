@@ -2,6 +2,16 @@
 
 All notable changes to **Clepo** are documented in this file.
 
+## [v2.2.0] — 2026-12-07
+
+### Added
+- **Pleco-Style Handwriting Draw Board:** Added an offline Traditional Hanzi drawing board accessible directly from the Search bar (`🖌️`). Draws smooth finger strokes over a Tianzige (`田`) guide grid, recognizes Traditional Hanzi offline using bundled `animCJK` stroke medians (`hanzi_chars`), displays live candidate suggestions at the bottom (`Undo`, `Backspace/Clear`, `DONE`), and auto-searches immediately when a suggestion is tapped.
+
+### Changed
+- **GitHub Releases In-App Auto-Updater:** Pointed `UPDATE_BASE_URL` to `https://github.com/Kiritoodomoru/clepo/releases/latest/download` and published `version.json` alongside release APKs so installed Clepo APKs receive automatic in-app update notifications and installer prompts directly from GitHub Releases.
+
+---
+
 ## [v2.1.0] — 2026-12-07
 
 ### Added

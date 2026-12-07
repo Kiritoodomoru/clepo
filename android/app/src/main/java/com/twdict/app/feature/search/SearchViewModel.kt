@@ -11,8 +11,10 @@ import com.twdict.app.core.db.RadicalGroup
 import com.twdict.app.core.db.SearchHistoryEntity
 import com.twdict.app.core.db.UserDataRepository
 import com.twdict.app.core.ui.PhoneticDisplayMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.system.measureTimeMillis
 
 data class SearchUiState(
@@ -43,6 +46,11 @@ data class RadicalBrowserState(
     val isLoading: Boolean = false,
 )
 
+data class HandwritingState(
+    val isReady: Boolean = false,
+    val suggestions: List<String> = emptyList(),
+)
+
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val repository: DictionaryRepository,
@@ -55,6 +63,13 @@ class SearchViewModel(
 
     private val _radicalState = MutableStateFlow(RadicalBrowserState())
     val radicalState: StateFlow<RadicalBrowserState> = _radicalState.asStateFlow()
+
+    private val _handwritingState = MutableStateFlow(HandwritingState())
+    val handwritingState: StateFlow<HandwritingState> = _handwritingState.asStateFlow()
+
+    @Volatile
+    private var hanziRecognizer: HanziRecognizer? = null
+    private var recognizeJob: Job? = null
 
     private val searchResultsFlow = combine(_query.debounce(30L), repository.loadState) { q, dbState ->
         q to dbState
@@ -173,6 +188,50 @@ class SearchViewModel(
 
     fun clearSelectedRadical() {
         _radicalState.value = _radicalState.value.copy(selectedRadical = null, characters = emptyList())
+    }
+
+    fun ensureHandwritingReady() {
+        if (hanziRecognizer != null) {
+            if (!_handwritingState.value.isReady) {
+                _handwritingState.value = _handwritingState.value.copy(isReady = true)
+            }
+            return
+        }
+        viewModelScope.launch {
+            val recognizer = withContext(Dispatchers.Default) {
+                val raw = repository.getAllHanziMedians()
+                HanziRecognizer.fromRawMedians(raw)
+            }
+            hanziRecognizer = recognizer
+            _handwritingState.value = _handwritingState.value.copy(isReady = true)
+        }
+    }
+
+    fun recognizeHandwriting(strokes: List<List<Pair<Float, Float>>>) {
+        if (strokes.isEmpty()) {
+            recognizeJob?.cancel()
+            _handwritingState.value = _handwritingState.value.copy(suggestions = emptyList())
+            return
+        }
+        recognizeJob?.cancel()
+        recognizeJob = viewModelScope.launch {
+            val recognizer = hanziRecognizer ?: withContext(Dispatchers.Default) {
+                val raw = repository.getAllHanziMedians()
+                HanziRecognizer.fromRawMedians(raw).also { hanziRecognizer = it }
+            }
+            val matches = withContext(Dispatchers.Default) {
+                recognizer.recognize(strokes, limit = 10)
+            }
+            _handwritingState.value = HandwritingState(
+                isReady = true,
+                suggestions = matches,
+            )
+        }
+    }
+
+    fun clearHandwritingSuggestions() {
+        recognizeJob?.cancel()
+        _handwritingState.value = _handwritingState.value.copy(suggestions = emptyList())
     }
 
     class Factory(

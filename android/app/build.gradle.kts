@@ -13,10 +13,10 @@ android {
         applicationId = "com.twdict.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.1.0"
+        versionCode = 6
+        versionName = "2.2.0"
 
-        buildConfigField("String", "UPDATE_BASE_URL", "\"https://updates.clepo.app\"")
+        buildConfigField("String", "UPDATE_BASE_URL", "\"https://github.com/Kiritoodomoru/clepo/releases/latest/download\"")
         buildConfigField("String", "APP_SLUG", "\"clepo\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

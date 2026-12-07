@@ -110,6 +110,31 @@ class DictionaryRepository(
         }.getOrNull()
     }
 
+    /**
+     * Loads all Traditional Hanzi stroke medians for offline handwriting recognition.
+     */
+    suspend fun getAllHanziMedians(): List<Pair<String, List<List<Pair<Float, Float>>>>> =
+        withContext(Dispatchers.IO) {
+            val db = runCatching { database.ensureOpen() }.getOrNull() ?: return@withContext emptyList()
+            runCatching {
+                val result = mutableListOf<Pair<String, List<List<Pair<Float, Float>>>>>()
+                db.rawQuery(
+                    "SELECT char, medians_json FROM hanzi_chars WHERE medians_json IS NOT NULL",
+                    null,
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val ch = cursor.getString(0) ?: continue
+                        val mediansJson = cursor.getString(1) ?: continue
+                        val medians = parseMediansJson(mediansJson)
+                        if (medians.isNotEmpty()) {
+                            result.add(ch to medians)
+                        }
+                    }
+                }
+                result
+            }.getOrDefault(emptyList())
+        }
+
     suspend fun getAllRadicals(): List<RadicalGroup> = withContext(Dispatchers.IO) {
         val db = runCatching { database.ensureOpen() }.getOrNull() ?: return@withContext emptyList()
         runCatching {
@@ -256,6 +281,19 @@ class DictionaryRepository(
             strokes.add(strokesArr.getString(i))
         }
 
+        val medians = parseMediansJson(mediansJson)
+
+        return HanziCharData(
+            char = ch,
+            radical = radical,
+            strokeCount = strokeCount,
+            nonRadicalStrokeCount = nonRadicalStrokeCount,
+            strokes = strokes,
+            medians = medians,
+        )
+    }
+
+    private fun parseMediansJson(mediansJson: String): List<List<Pair<Float, Float>>> {
         val medians = mutableListOf<List<Pair<Float, Float>>>()
         val mediansArr = JSONArray(mediansJson)
         for (i in 0 until mediansArr.length()) {
@@ -267,14 +305,6 @@ class DictionaryRepository(
             }
             medians.add(pts)
         }
-
-        return HanziCharData(
-            char = ch,
-            radical = radical,
-            strokeCount = strokeCount,
-            nonRadicalStrokeCount = nonRadicalStrokeCount,
-            strokes = strokes,
-            medians = medians,
-        )
+        return medians
     }
 }
