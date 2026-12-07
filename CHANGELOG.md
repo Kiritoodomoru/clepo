@@ -5,7 +5,7 @@ All notable changes to **Clepo** are documented in this file.
 ## [v2.1.0] — 2026-12-07
 
 ### Added
-- **Pleco-Style Live Camera OCR:** Replaced capture-first camera OCR with a full-bleed live CameraX viewfinder featuring a green targeting reticle with corner handles and center `+` crosshair, live recognized Hanzi pill above the box, semi-transparent live definition overlay (Hanzi, tone-marked Pinyin + 注音, English definition, and `zh-TW` TTS), and bottom **focus / pause / span lines** controls (with flashlight and Gallery photo OCR in the top bar).
+- **Clepo Live Camera OCR:** Replaced capture-first camera OCR with a full-bleed live CameraX viewfinder featuring a green targeting reticle with corner handles and center `+` crosshair, live recognized Hanzi pill above the box, semi-transparent live definition overlay (Hanzi, tone-marked Pinyin + 注音, English definition, and `zh-TW` TTS), and bottom **focus / pause / span lines** controls (with flashlight and Gallery photo OCR in the top bar).
 - **HDiffPatch Differential APK Updater:** Integrated native `libhpatchz.so` (HDiffPatch C/C++ via CMake/JNI), `WorkManager` background manifest checking, `sourceDir` SHA-256 verification, single-hop and multi-hop chained patching, full-APK fallback, `FileProvider` system installer trigger, tap-to-install notification, non-blocking Compose update banner, and the Linux server release script (`scripts/publish_apk_update.sh`).
 
 ---

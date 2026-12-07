@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-// Pleco-inspired high-contrast tone colors (accessible in light & dark themes)
+// High-contrast tone colors (accessible in light & dark themes)
 object ToneColors {
     val Tone1Light = Color(0xFFD32F2F) // Red
     val Tone2Light = Color(0xFF2E7D32) // Green

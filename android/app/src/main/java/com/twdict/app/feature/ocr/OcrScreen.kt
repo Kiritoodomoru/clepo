@@ -112,12 +112,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
-private val PlecoReticleGreen = Color(0xFF00E600)
+private val LiveReticleGreen = Color(0xFF00E600)
 private const val LIVE_RETICLE_CENTER_X = 0.5f
 private const val LIVE_RETICLE_CENTER_Y = 0.36f
 
 data class OcrUiState(
-    // Live Pleco-style OCR state
+    // Clepo live OCR state
     val liveDetectedText: String? = null,
     val liveEntry: DictionaryEntry? = null,
     val isLivePaused: Boolean = false,
@@ -356,11 +356,11 @@ fun OcrScreen(
                 Icon(
                     imageVector = Icons.Default.CameraAlt,
                     contentDescription = null,
-                    tint = PlecoReticleGreen,
+                    tint = LiveReticleGreen,
                     modifier = Modifier.size(48.dp),
                 )
                 Text(
-                    text = "Allow Camera access for live Pleco-style OCR — point at any Traditional Chinese text to see live Hanzi, Pinyin, and definitions.",
+                    text = "Allow Camera access for Clepo Live OCR — point at any Traditional Chinese text to see live Hanzi, Pinyin, and definitions.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.White.copy(alpha = 0.9f),
                 )
@@ -381,8 +381,8 @@ fun OcrScreen(
             }
         }
     } else {
-        // Full-bleed Pleco-style Live Camera OCR
-        PlecoLiveOcrView(
+        // Full-bleed Clepo Live Camera OCR
+        LiveCameraOcrView(
             state = state,
             ttsEngine = ttsEngine,
             onLiveRoiRecognized = viewModel::onLiveRoiRecognized,
@@ -414,7 +414,7 @@ fun OcrScreen(
 }
 
 @Composable
-private fun PlecoLiveOcrView(
+private fun LiveCameraOcrView(
     state: OcrUiState,
     ttsEngine: TaiwanTtsEngine,
     onLiveRoiRecognized: (String?) -> Unit,
@@ -570,7 +570,7 @@ private fun PlecoLiveOcrView(
                 },
         )
 
-        // 2. Green Pleco Targeting Reticle + Corner Handles + Center '+' Crosshair
+        // 2. Green Targeting Reticle + Corner Handles + Center '+' Crosshair
         val reticleCenterX = fullWidthPx * LIVE_RETICLE_CENTER_X
         val reticleCenterY = fullHeightPx * LIVE_RETICLE_CENTER_Y
         val reticleLeft = reticleCenterX - reticleWidthPx / 2f
@@ -583,7 +583,7 @@ private fun PlecoLiveOcrView(
 
             // Green targeting box
             drawRect(
-                color = PlecoReticleGreen,
+                color = LiveReticleGreen,
                 topLeft = Offset(reticleLeft, reticleTop),
                 size = Size(reticleWidthPx, reticleHeightPx),
                 style = Stroke(width = strokePx),
@@ -598,7 +598,7 @@ private fun PlecoLiveOcrView(
             )
             corners.forEach { corner ->
                 drawCircle(
-                    color = PlecoReticleGreen,
+                    color = LiveReticleGreen,
                     radius = dotRadius,
                     center = corner,
                 )
@@ -606,20 +606,20 @@ private fun PlecoLiveOcrView(
 
             // Center green '+' crosshair
             drawLine(
-                color = PlecoReticleGreen,
+                color = LiveReticleGreen,
                 start = Offset(reticleCenterX - crossHalf, reticleCenterY),
                 end = Offset(reticleCenterX + crossHalf, reticleCenterY),
                 strokeWidth = strokePx,
             )
             drawLine(
-                color = PlecoReticleGreen,
+                color = LiveReticleGreen,
                 start = Offset(reticleCenterX, reticleCenterY - crossHalf),
                 end = Offset(reticleCenterX, reticleCenterY + crossHalf),
                 strokeWidth = strokePx,
             )
         }
 
-        // 3. Live Recognized Hanzi Pill Directly Above the Green Reticle (just like Pleco)
+        // 3. Live Recognized Hanzi Pill Directly Above the Green Reticle
         val detectedBadge = state.liveDetectedText
         if (!detectedBadge.isNullOrEmpty()) {
             val badgeTopDp = with(density) { (reticleTop - 42.dp.toPx()).coerceAtLeast(56.dp.toPx()).toDp() }
@@ -667,7 +667,7 @@ private fun PlecoLiveOcrView(
                     Icon(
                         imageVector = if (torchEnabled) Icons.Default.FlashOn else Icons.Default.FlashOff,
                         contentDescription = "Toggle Flash",
-                        tint = if (torchEnabled) PlecoReticleGreen else Color.White,
+                        tint = if (torchEnabled) LiveReticleGreen else Color.White,
                     )
                 }
                 IconButton(onClick = onOpenGallery) {
@@ -680,7 +680,7 @@ private fun PlecoLiveOcrView(
             }
         }
 
-        // 5. Bottom Translucent Live Definition Panel + Pleco Action Bar
+        // 5. Bottom Translucent Live Definition Panel + Action Bar
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -730,7 +730,7 @@ private fun PlecoLiveOcrView(
                         if (entry.isMoedictOverride) {
                             Text(
                                 text = "TW",
-                                color = PlecoReticleGreen,
+                                color = LiveReticleGreen,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(end = 8.dp),
@@ -806,7 +806,7 @@ private fun PlecoLiveOcrView(
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
 
-            // Bottom Pleco-style Control Bar: focus | pause | span lines
+            // Bottom Control Bar: focus | pause | span lines
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -815,19 +815,19 @@ private fun PlecoLiveOcrView(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlecoControlButton(
+                LiveOcrControlButton(
                     icon = Icons.Default.CenterFocusStrong,
                     label = "focus",
                     active = false,
                     onClick = { triggerFocusOnReticle() },
                 )
-                PlecoControlButton(
+                LiveOcrControlButton(
                     icon = if (state.isLivePaused) Icons.Default.PlayArrow else Icons.Default.Pause,
                     label = if (state.isLivePaused) "resume" else "pause",
                     active = state.isLivePaused,
                     onClick = onTogglePause,
                 )
-                PlecoControlButton(
+                LiveOcrControlButton(
                     icon = Icons.AutoMirrored.Filled.WrapText,
                     label = "span lines",
                     active = state.spanLines,
@@ -839,13 +839,13 @@ private fun PlecoLiveOcrView(
 }
 
 @Composable
-private fun PlecoControlButton(
+private fun LiveOcrControlButton(
     icon: ImageVector,
     label: String,
     active: Boolean,
     onClick: () -> Unit,
 ) {
-    val tint = if (active) PlecoReticleGreen else Color.White
+    val tint = if (active) LiveReticleGreen else Color.White
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier

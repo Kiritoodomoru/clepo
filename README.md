@@ -13,7 +13,7 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
 ### v2.1.0 (Latest)
-- **Pleco-Style Live Camera OCR:** Point the green targeting box directly at Traditional Chinese text to see live Hanzi, tone-marked Pinyin + 注音, and English definitions instantly (no capture step required), complete with **focus**, **pause/resume**, **span lines**, flashlight, and Gallery photo OCR.
+- **Clepo Live Camera OCR:** Point the green targeting box directly at Traditional Chinese text to see live Hanzi, tone-marked Pinyin + 注音, and English definitions instantly (no capture step required), complete with **focus**, **pause/resume**, **span lines**, flashlight, and Gallery photo OCR.
 - **HDiffPatch Differential APK Updates:** Added native `libhpatchz.so` (JNI) + `WorkManager` background differential & chained patching with SHA-256 verification, `FileProvider` installer, non-blocking update banner, and Linux release script (`scripts/publish_apk_update.sh`).
 
 ### v2.0.2
