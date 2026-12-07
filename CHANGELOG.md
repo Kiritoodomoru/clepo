@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to **Clepo** are documented in this file.
+
+## [v2.0.1] — 2026-12-07
+
+### Changed
+- **App Name Branding:** Updated the installed Android launcher app name from `TW Dict` to **Clepo** (`strings.xml`), along with the system text-selection action (`Look up in Clepo`), popup header (`Clepo Lookup`), and Anki export subject (`Clepo Anki Export`).
+- **New `字` App Logo:** Added a custom Android Adaptive Icon (`ic_launcher` & `ic_launcher_round`, plus Android 13+ Material You monochrome support) featuring Taiwan Traditional calligraphic **字** on Clepo's deep jade green gradient background.
+- **Documentation:** Updated `README.md` to reflect all v2.x features and added `CHANGELOG.md` to track release updates directly in the repository.
+
+---
+
+## [v2.0.0] — 2026-12-07
+
+### Fixed
+- **Startup Crash Fix:** Resolved Android startup crash caused by Room pre-packaged schema validation (`NOT NULL` primary keys) and SQLite `trigram` tokenizer incompatibility on Android API 26–33.
+- **Safe Database & TTS Init:** Replaced fragile asset copying with atomic size/version-verified asset copy for read-only `dictionary.db`, plus guarded offline `zh-TW` TTS initialization.
+- **Strict Offline Manifest:** Stripped transitive `INTERNET` and `ACCESS_NETWORK_STATE` permissions merged by ML Kit via `tools:node="remove"`.
+
+### Added
+- **Saved Words, Folders & Search History:** Separate writable `user_data.db`, custom folders (*Favorites*, *Daily Taiwan*, *Class Vocab*), recent search history, and Anki TSV export.
+- **Character Breakdown & Kangxi Radical Browser:** Clickable individual Hanzi with single-character definitions + `部首` radical & remaining stroke count browser.
+- **Taiwan Text Reader & System Selection Popup:** Greedy longest-match segmentation, Taiwan sample dialogues, instant lookup sheet, and system-wide `PROCESS_TEXT` lookup popup.
+- **SM-2 Flashcards & Quick Quiz:** Flip cards (with Audio-Only mode, example sentences, stroke-order preview, and 4-level SM-2 scheduling) plus an offline 4-option Quick Quiz.
+- **Offline Camera & Photo OCR:** Bundled on-device ML Kit Chinese recognizer + CameraX live capture + Gallery picker with tappable bounding boxes.
+
+---
+
+## [v1.0.0] — 2026-12-07
+
+### Added
+- Initial release of Clepo (Phases 1 & 2): offline Taiwan Traditional Mandarin dictionary powered by CC-CEDICT + `g0v/moedict-data` + `animCJK` (`graphicsZhHant.txt`) + Traditional-only Tatoeba, with SQLite FTS5 search, tone colors, Zhuyin/Pinyin display, stroke-order animations, and offline `zh-TW` TTS.

@@ -4,18 +4,33 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v1.0.0 APK](https://img.shields.io/badge/Download-v1.0.0%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v1.0.0)
+[![Download v2.0.1 APK](https://img.shields.io/badge/Download-v2.0.1%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.0.1)
+
+---
+
+## What's New
+
+See [CHANGELOG.md](CHANGELOG.md) for the full release history.
+
+### v2.0.1 (Latest)
+- **App Name Updated to Clepo:** Fixed the installed Android launcher name (previously shown as `TW Dict`), system text-selection label (`Look up in Clepo`), popup header (`Clepo Lookup`), and Anki export subject.
+- **New `字` App Icon:** Added a custom Android Adaptive Icon (including round & Android 13+ Material You monochrome support) featuring Taiwan Traditional calligraphic **字** on Clepo's deep jade green background.
+
+### v2.0.0
+- Fixed Android startup crash (Room schema validation + SQLite `trigram` tokenizer compatibility) and enforced zero `INTERNET` / `ACCESS_NETWORK_STATE` permissions.
+- Added **Taiwan Text Reader** & system-wide `PROCESS_TEXT` popup, **SM-2 Flashcards & Quick Quiz**, **Offline ML Kit Camera & Photo OCR**, **Kangxi Radical Browser & Character Breakdown**, and **Saved Words, Folders & Anki TSV Export**.
 
 ---
 
 ## Features
 
-### 🔍 Instant Multi-Mode Search
+### 🔍 Instant Multi-Mode Search & Radical Browser
 Powered by a local SQLite FTS5 engine designed for sub-10ms offline queries, you can search seamlessly using any input method:
 - **Traditional Hanzi (繁體漢字):** Exact prefix and full-text character matching (e.g., `珍珠奶茶`, `臺灣`).
 - **Zhuyin / Bopomofo (注音符號):** Search directly with Taiwan phonetic symbols (e.g., `ㄌㄜˋ ㄙㄜˋ`).
 - **Pinyin:** Supports tone-marked, numbered (e.g., `dian4nao3`), spaced, or toneless Pinyin.
 - **English:** Full-text search across English definitions (e.g., `bubble tea`).
+- **Kangxi Radical Browser (`部首`):** Browse characters by radical and remaining stroke count, plus recent search history.
 
 ### 🇹🇼 Authentic Taiwan Mandarin Readings
 - Combines **CC-CEDICT** definitions with **g0v/moedict-data** so authentic Taiwan pronunciations and Zhuyin readings override Mainland defaults (for example, `垃圾` → `lè sè` / `ㄌㄜˋ ㄙㄜˋ`, `星期` → `xīng qí`).
@@ -26,41 +41,51 @@ Powered by a local SQLite FTS5 engine designed for sub-10ms offline queries, you
 - Enable **Tone Colors** to visually distinguish the four tones + neutral tone at a glance.
 
 ### ✍️ Taiwan Traditional Stroke Order & Character Breakdown
-- Inspect every character in a word on the **Word Detail** screen.
+- Inspect every character in a word on the **Word Detail** screen with clickable single-character definitions.
 - View **radical (部首)** and **stroke count** metadata.
 - Watch smooth, interactive **stroke-order animations** rendered natively on a Jetpack Compose `Canvas` using Taiwan Traditional stroke data from **animCJK (`graphicsZhHant.txt`)**.
 
-### 🔊 Offline `zh-TW` Pronunciation
-- Listen to spoken Taiwan Mandarin pronunciation for any headword using Android's native **offline Text-to-Speech** (`zh-TW` / `Locale.TAIWAN`).
+### 📖 Taiwan Text Reader & System-Wide Lookup Popup
+- Paste or open Taiwan dialogues and articles with greedy longest-match segmentation and tap-to-define bottom sheets.
+- Highlight Traditional Chinese text in any Android app and tap **Look up in Clepo** (`PROCESS_TEXT`) for an instant offline popup.
 
-### 💬 Bilingual Example Sentences
+### 🃏 SM-2 Flashcards, Quick Quiz & Saved Words
+- Organize saved vocabulary into custom folders (*Favorites*, *Daily Taiwan*, *Class Vocab*) and export to **Anki TSV**.
+- Study with **SM-2 Spaced-Repetition Flashcards** (including Audio-Only listening mode, example sentences, and stroke preview) or take an offline 4-option **Quick Quiz**.
+
+### 📷 100% Offline Camera & Photo OCR
+- Scan Traditional Chinese text from your camera (CameraX) or photo gallery using bundled on-device **ML Kit Chinese Text Recognition**, with tappable bounding boxes for instant lookups.
+
+### 🔊 Offline `zh-TW` Pronunciation & Example Sentences
+- Listen to spoken Taiwan Mandarin pronunciation via Android's native **offline Text-to-Speech** (`zh-TW` / `Locale.TAIWAN`).
 - Browse real-world Mandarin–English example sentences from **Tatoeba**, filtered strictly to Traditional Chinese.
 
 ### 🔒 100% Offline & Privacy-First
-- All dictionary entries, FTS5 search indexes, stroke paths, and example sentences are bundled locally in `dictionary.db`.
-- Zero network requests, zero tracking, and zero external accounts required.
+- All dictionary entries, FTS5 search indexes, stroke paths, example sentences, and OCR models are bundled locally.
+- Zero `INTERNET` permission, zero tracking, and zero external accounts required.
 
 ---
 
 ## Installation
 
-1. Download the latest APK (`clepo-v1.0.0.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
+1. Download the latest APK (`clepo-v2.0.1.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
 2. Open the APK on your Android device (allow installation from unknown sources if prompted).
 
 Or install via ADB over USB:
 ```bash
-adb install -r clepo-v1.0.0.apk
+adb install -r clepo-v2.0.1.apk
 ```
 
 ---
 
 ## Tech Stack & Architecture
 
-- **Android App:** Native **Kotlin**, **Jetpack Compose**, **Material 3**, **SQLite FTS5** (read-only `dictionary.db`), **Room** (read-write `userdata.db` for future study data), Jetpack Compose `Canvas` (`PathParser` + `PathMeasure`), and Android `TextToSpeech`.
+- **Android App:** Native **Kotlin**, **Jetpack Compose**, **Material 3**, **SQLite FTS5** (read-only `dictionary.db`), **Room** (read-write `user_data.db` for bookmarks, folders, history, and flashcards), **CameraX + bundled ML Kit Chinese OCR**, Jetpack Compose `Canvas` (`PathParser` + `PathMeasure`), and Android `TextToSpeech`.
 - **Data Pipeline (`scripts/build_db.py`):** Python ETL script that parses, merges, filters, and indexes raw open datasets into a compact SQLite FTS5 database.
 
 ```text
 tw-dict/
+├── CHANGELOG.md              # Release history & updates
 ├── scripts/
 │   ├── download_data.sh      # Fetches CC-CEDICT, moedict-data, animCJK (zh-Hant), Tatoeba
 │   ├── build_db.py           # Builds compact offline SQLite FTS5 dictionary.db
@@ -87,15 +112,6 @@ tw-dict/
    cd android
    ./gradlew testDebugUnitTest assembleDebug
    ```
-
----
-
-## Roadmap
-
-Clepo's architecture separates the read-only `dictionary.db` from `userdata.db` so upcoming study tools plug in cleanly:
-- [ ] **Document & Clipboard Reader** with tap-to-define lookups
-- [ ] **FSRS Spaced-Repetition Flashcards** & bookmarks
-- [ ] **Offline Camera OCR** for scanning Traditional Chinese text in the real world
 
 ---
 

@@ -147,7 +147,7 @@ fun SavedScreen(
                             val tsv = viewModel.buildExportTsv()
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/tab-separated-values"
-                                putExtra(Intent.EXTRA_SUBJECT, "TW Dict Anki Export")
+                                putExtra(Intent.EXTRA_SUBJECT, "Clepo Anki Export")
                                 putExtra(Intent.EXTRA_TEXT, tsv)
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "Export Anki TSV"))

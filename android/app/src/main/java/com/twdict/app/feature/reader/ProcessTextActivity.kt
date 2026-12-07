@@ -49,7 +49,7 @@ import com.twdict.app.core.ui.theme.TwDictTheme
 import kotlinx.coroutines.launch
 
 /**
- * Handles system-wide text selection (`Intent.ACTION_PROCESS_TEXT` -> "Look up in TW Dict"),
+ * Handles system-wide text selection (`Intent.ACTION_PROCESS_TEXT` -> "Look up in Clepo"),
  * displaying a fast, 100% offline floating lookup card over any Android app.
  */
 class ProcessTextActivity : ComponentActivity() {
@@ -107,7 +107,7 @@ class ProcessTextActivity : ComponentActivity() {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "TW Dict Lookup",
+                                    text = "Clepo Lookup",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.weight(1f),
