@@ -1,7 +1,0 @@
-# ninja log v5
-0	97	1796647665966329352	CMakeFiles/hpatchz.dir/patch_jni.cpp.o	8cba5eb7dec37270
-5	140	1796647666014744566	CMakeFiles/hpatchz.dir/HDiffPatch/libHDiffPatch/HDiff/private_diff/limit_mem_diff/adler_roll.c.o	a648d66187103165
-2	151	1796647666025121351	CMakeFiles/hpatchz.dir/HDiffPatch/file_for_patch.c.o	5967f674ce590771
-1	192	1796647666065983321	CMakeFiles/hpatchz.dir/HDiffPatch/builds/android_ndk_jni_mk/hpatch.c.o	990d9b7c39047fed
-2	450	1796647666323704090	CMakeFiles/hpatchz.dir/HDiffPatch/libHDiffPatch/HPatch/patch.c.o	44649694ec0befe3
-450	511	1796647666384953378	/Users/kirito/Documents/Projects/tw-dict/android/app/build/intermediates/cxx/Debug/73414y1y/obj/x86/libhpatchz.so	2c3143fb062e0de7

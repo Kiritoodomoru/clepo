@@ -1,1 +1,0 @@
-/Users/kirito/Documents/Projects/tw-dict/android/app/src/main/cpp/CMakeLists.txt
