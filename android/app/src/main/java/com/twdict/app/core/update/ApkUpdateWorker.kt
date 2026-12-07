@@ -34,16 +34,31 @@ class ApkUpdateWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val updatesDir = File(applicationContext.cacheDir, UPDATES_DIR_NAME).apply { mkdirs() }
-        val baseUrl = BuildConfig.UPDATE_BASE_URL
-        val manifestUrl = UpdateManifestParser.resolveUrl(baseUrl, "version.json")
+        val candidateBaseUrls = listOf(
+            BuildConfig.UPDATE_BASE_URL,
+            FALLBACK_GITHUB_BASE_URL,
+        ).distinct()
 
-        val manifest = try {
-            val json = fetchString(manifestUrl) ?: return@withContext Result.retry()
-            UpdateManifestParser.parse(json)
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to fetch or parse update manifest from $manifestUrl", t)
-            return@withContext Result.retry()
+        var resolvedBaseUrl: String? = null
+        var resolvedManifest: UpdateManifest? = null
+        for (candidate in candidateBaseUrls) {
+            val manifestUrl = UpdateManifestParser.resolveUrl(candidate, "version.json")
+            val parsed = runCatching {
+                val json = fetchString(manifestUrl) ?: return@runCatching null
+                UpdateManifestParser.parse(json)
+            }.onFailure { t ->
+                Log.w(TAG, "Failed to fetch or parse update manifest from $manifestUrl", t)
+            }.getOrNull()
+
+            if (parsed != null) {
+                resolvedBaseUrl = candidate
+                resolvedManifest = parsed
+                break
+            }
         }
+
+        val baseUrl = resolvedBaseUrl ?: return@withContext Result.retry()
+        val manifest = resolvedManifest ?: return@withContext Result.retry()
 
         val currentVersionCode = BuildConfig.VERSION_CODE
         if (currentVersionCode >= manifest.latestVersionCode) {
@@ -342,6 +357,8 @@ class ApkUpdateWorker(
     companion object {
         private const val TAG = "ApkUpdateWorker"
         private const val UNIQUE_WORK_NAME = "clepo_differential_apk_update"
+        private const val FALLBACK_GITHUB_BASE_URL =
+            "https://github.com/Kiritoodomoru/clepo/releases/latest/download"
         const val UPDATES_DIR_NAME = "updates"
 
         fun enqueue(context: Context) {

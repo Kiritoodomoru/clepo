@@ -4,7 +4,7 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v2.2.0 APK](https://img.shields.io/badge/Download-v2.2.0%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.2.0)
+[![Download v2.2.1 APK](https://img.shields.io/badge/Download-v2.2.1%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.2.1)
 
 ---
 
@@ -12,7 +12,10 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-### v2.2.0 (Latest)
+### v2.2.1 (Latest)
+- **D330 Self-Hosted Update Server + GitHub Fallback:** `ApkUpdateWorker` now checks `https://lil-mac.tail9795d9.ts.net/clepo/version.json` first and automatically falls back to GitHub Releases if unreachable, ensuring all installed Clepo APKs receive reliable in-app update notifications.
+
+### v2.2.0
 - **Pleco-Style Handwriting Draw Board:** Tap the brush icon (`🖌️`) in the search bar to draw Traditional Hanzi stroke-by-stroke on a Tianzige (`田`) canvas. Offline recognition powered by bundled `animCJK` stroke medians displays live candidate suggestions—tap any suggestion to auto-search it immediately.
 - **GitHub Releases In-App Auto-Updater:** Clepo now checks GitHub Releases (`version.json`) directly so installed APKs receive automatic in-app update notifications and one-tap APK installation.
 

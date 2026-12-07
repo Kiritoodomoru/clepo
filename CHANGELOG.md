@@ -2,6 +2,13 @@
 
 All notable changes to **Clepo** are documented in this file.
 
+## [v2.2.1] — 2026-12-08
+
+### Changed
+- **D330 Update Server + GitHub Fallback:** Configured `UPDATE_BASE_URL` to `https://lil-mac.tail9795d9.ts.net/clepo` (hosted on the D330 Tailscale Funnel server) with automatic fallback to GitHub Releases (`https://github.com/Kiritoodomoru/clepo/releases/latest/download`) in `ApkUpdateWorker`, plus `scripts/publish_to_d330.sh` for one-command server publishing.
+
+---
+
 ## [v2.2.0] — 2026-12-07
 
 ### Added
