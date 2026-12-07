@@ -1,7 +1,6 @@
 package com.twdict.app.feature.search
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,20 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +62,7 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val radicalState by viewModel.radicalState.collectAsStateWithLifecycle()
     var showRadicalSheet by remember { mutableStateOf(false) }
+    var showDisplayMenu by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         // Sticky Search Bar
@@ -70,14 +70,27 @@ fun SearchScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
+                val modeLabel = when (state.phoneticMode) {
+                    PhoneticDisplayMode.BOTH -> "注音 + Pinyin"
+                    PhoneticDisplayMode.ZHUYIN_ONLY -> "注音 Only"
+                    PhoneticDisplayMode.PINYIN_ONLY -> "Pinyin Only"
+                }
+
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = viewModel::onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("Search 繁體漢字, 注音, Pinyin, or English…") },
+                    placeholder = {
+                        Text(
+                            text = "Search Pinyin",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -85,80 +98,57 @@ fun SearchScreen(
                                 IconButton(onClick = viewModel::clearQuery) {
                                     Icon(Icons.Default.Clear, contentDescription = "Clear")
                                 }
+                            } else {
+                                IconButton(
+                                    onClick = {
+                                        viewModel.loadRadicals()
+                                        showRadicalSheet = true
+                                    },
+                                ) {
+                                    Icon(Icons.Default.GridView, contentDescription = "Radical Index (部首)")
+                                }
                             }
-                            IconButton(
-                                onClick = {
-                                    viewModel.loadRadicals()
-                                    showRadicalSheet = true
-                                },
-                            ) {
-                                Icon(Icons.Default.GridView, contentDescription = "Radical Index (部首)")
+                            Box {
+                                IconButton(onClick = { showDisplayMenu = true }) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Display options")
+                                }
+                                DropdownMenu(
+                                    expanded = showDisplayMenu,
+                                    onDismissRequest = { showDisplayMenu = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Phonetics: $modeLabel") },
+                                        onClick = {
+                                            viewModel.cyclePhoneticMode()
+                                            showDisplayMenu = false
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                if (state.toneColorsEnabled) "Tone Colors: On" else "Tone Colors: Off",
+                                            )
+                                        },
+                                        onClick = {
+                                            viewModel.toggleToneColors()
+                                            showDisplayMenu = false
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("部首 Radicals") },
+                                        onClick = {
+                                            showDisplayMenu = false
+                                            viewModel.loadRadicals()
+                                            showRadicalSheet = true
+                                        },
+                                    )
+                                }
                             }
                         }
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { viewModel.recordCurrentSearch() }),
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Display toggle chips
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val modeLabel = when (state.phoneticMode) {
-                        PhoneticDisplayMode.BOTH -> "注音 + Pinyin"
-                        PhoneticDisplayMode.ZHUYIN_ONLY -> "注音 Only"
-                        PhoneticDisplayMode.PINYIN_ONLY -> "Pinyin Only"
-                    }
-                    FilterChip(
-                        selected = true,
-                        onClick = viewModel::cyclePhoneticMode,
-                        label = { Text(modeLabel) },
-                    )
-                    FilterChip(
-                        selected = state.toneColorsEnabled,
-                        onClick = viewModel::toggleToneColors,
-                        label = { Text("Tone Colors") },
-                    )
-                    AssistChip(
-                        onClick = {
-                            viewModel.loadRadicals()
-                            showRadicalSheet = true
-                        },
-                        label = { Text("部首 Radicals") },
-                    )
-                    if (state.query.isNotEmpty() && state.dbState is DictionaryLoadState.Ready) {
-                        Text(
-                            text = "${state.results.size} hits · ${state.latencyMs}ms",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
-                }
-
-                // Quick sample queries when empty
-                if (state.query.isEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        listOf("垃圾", "ㄌㄜˋ ㄙㄜˋ", "dian4nao3", "bubble tea").forEach { sample ->
-                            AssistChip(
-                                onClick = { viewModel.onQueryChange(sample) },
-                                label = { Text(sample) },
-                            )
-                        }
-                    }
-                }
             }
         }
 

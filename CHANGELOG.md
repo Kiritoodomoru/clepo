@@ -2,6 +2,14 @@
 
 All notable changes to **Clepo** are documented in this file.
 
+## [v2.0.2] — 2026-12-07
+
+### Changed
+- **Cleaner Search Header:** Removed the two cluttered chip rows below the search bar (display toggle chips and quick sample query chips) and moved phonetic display mode (`注音 + Pinyin` / `注音 Only` / `Pinyin Only`), Tone Colors, and `部首 Radicals` into a compact overflow menu (`⋮`) in the search bar.
+- **Single-Line Search Placeholder:** Replaced the multi-line wrapping search placeholder with a crisp single-line `Search Pinyin` placeholder (`maxLines = 1`, `softWrap = false`).
+
+---
+
 ## [v2.0.1] — 2026-12-07
 
 ### Changed

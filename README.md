@@ -4,7 +4,7 @@
 
 No internet connection, no ads, no telemetry, and no paid APIs — everything runs locally on your device for instant lookups anywhere.
 
-[![Download v2.0.1 APK](https://img.shields.io/badge/Download-v2.0.1%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.0.1)
+[![Download v2.0.2 APK](https://img.shields.io/badge/Download-v2.0.2%20APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/Kiritoodomoru/clepo/releases/tag/v2.0.2)
 
 ---
 
@@ -12,7 +12,11 @@ No internet connection, no ads, no telemetry, and no paid APIs — everything ru
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-### v2.0.1 (Latest)
+### v2.0.2 (Latest)
+- **Cleaner Search Bar UI:** Removed the cluttered filter and sample-query chip rows beneath the search box; phonetic mode, tone colors, and radical browser options are now tucked cleanly into the search bar's overflow menu (`⋮`).
+- **Single-Line Search Placeholder:** Replaced the wrapping multi-line search hint with a clean single-line `Search Pinyin` placeholder.
+
+### v2.0.1
 - **App Name Updated to Clepo:** Fixed the installed Android launcher name (previously shown as `TW Dict`), system text-selection label (`Look up in Clepo`), popup header (`Clepo Lookup`), and Anki export subject.
 - **New `字` App Icon:** Added a custom Android Adaptive Icon (including round & Android 13+ Material You monochrome support) featuring Taiwan Traditional calligraphic **字** on Clepo's deep jade green background.
 
@@ -68,12 +72,12 @@ Powered by a local SQLite FTS5 engine designed for sub-10ms offline queries, you
 
 ## Installation
 
-1. Download the latest APK (`clepo-v2.0.1.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
+1. Download the latest APK (`clepo-v2.0.2.apk`) from the [**Releases**](https://github.com/Kiritoodomoru/clepo/releases) page.
 2. Open the APK on your Android device (allow installation from unknown sources if prompted).
 
 Or install via ADB over USB:
 ```bash
-adb install -r clepo-v2.0.1.apk
+adb install -r clepo-v2.0.2.apk
 ```
 
 ---
